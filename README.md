@@ -1,2 +1,21 @@
-# smart-inventory-tracker
-Smart Inventory &amp; Stock Management System with interactive dashboard, real-time low-stock alerts, and relational SQL database schema.
+# 📦 Smart Inventory & Stock Tracker
+
+نظام تفاعلي متكامل لإدارة المخزون وتتبع الكميات وتنبيهات الحد الأدنى، مصمم بواجهة مستخدم عصرية مع مخطط قاعدة بيانات علائقية بلغة SQL.
+
+## 🚀 Live Demo
+🔗 [تصفح المشروع مباشرة](https://batooltech.github.io/smart-inventory-tracker/)
+
+## ✨ المميزات الرئيسية
+- **لوحة إحصائيات لحظية:** عرض إجمالي المنتجات، المتوفر، المخزون المنخفض، والمنتجات التي نفدت كميتها.
+- **تنبيهات ذكية تلقائية:** تصنيف حالة كل منتج بناءً على حد التنبيه الأدنى (`Min Threshold`).
+- **بحث وفلترة فورية:** إمكانية البحث بالاسم أو رمز المنتج (SKU) والفلترة حسب الحالة.
+- **تعديل سريع وحفظ محلي:** تحديث الكميات بضغطة زر مع حفظ البيانات في المتصفح (`LocalStorage`).
+- **تصدير التقارير:** إمكانية تحميل تقرير المخزون بصيغة `CSV`.
+- **قاعدة بيانات SQL متكاملة:** ملف `database_schema.sql` يوضح تصميم الجداول، القيود، وسجل حركات المخزون.
+
+## 🛠️ التقنيات المستخدمة
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
+- **Database:** SQL Server (T-SQL Schema & Queries)
+
+---
+👩‍💻 **تطوير:** بتول القحطاني
