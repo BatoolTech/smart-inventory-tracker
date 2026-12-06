@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة المخزون الذكي | Smart Inventory Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --primary: #38bdf8;
+      --accent: #818cf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 16px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1100px; margin: auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .btn-export {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-export:hover { background: var(--primary); color: #0b1120; }
+
+    /* بطاقات الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .stat-card span { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+    .stat-card h2 { font-size: 1.9rem; margin-top: 8px; font-weight: 800; }
+    .stat-ok h2 { color: var(--success); }
+    .stat-low h2 { color: var(--warning); }
+    .stat-out h2 { color: var(--danger); }
+
+    /* نموذج الإضافة */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    input, select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .btn-add {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 11px 18px;
+      transition: 0.2s;
+    }
+
+    .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* شريط البحث والفلترة */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar input { flex: 1; min-width: 220px; }
+
+    /* الجدول */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .sku {
+      font-family: 'Fira Code', monospace;
+      color: var(--primary);
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge-low { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge-out { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .del-btn {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .del-btn:hover { background: var(--danger); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📦 نظام إدارة المخزون الذكي</h1>
+        <p>تتبع الكميات، تنبيهات الحد الأدنى، وتحليل حالة المنتجات لحظياً</p>
+      </div>
+      <button class="btn-export" onclick="exportCSV()">📥 تصدير التقرير (CSV)</button>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>إجمالي المنتجات المسجلة</span>
+        <h2 id="totalCount">0</h2>
+      </div>
+      <div class="stat-card stat-ok">
+        <span>متوفر بشكل آمن</span>
+        <h2 id="okCount">0</h2>
+      </div>
+      <div class="stat-card stat-low">
+        <span>مخزون منخفض (تنبيه)</span>
+        <h2 id="lowCount">0</h2>
+      </div>
+      <div class="stat-card stat-out">
+        <span>نفدت الكمية</span>
+        <h2 id="outCount">0</h2>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">➕ إضافة منتج جديد للمخزون</div>
+      <form class="form-grid" onsubmit="addProduct(event)">
+        <input type="text" id="pSku" placeholder="رمز المنتج (مثال: PRD-105)" required>
+        <input type="text" id="pName" placeholder="اسم المنتج" required>
+        <select id="pCat">
+          <option value="إلكترونيات">إلكترونيات</option>
+          <option value="ملحقات حاسب">ملحقات حاسب</option>
+          <option value="شبكات">شبكات</option>
+          <option value="أجهزة مكتبية">أجهزة مكتبية</option>
+        </select>
+        <input type="number" id="pQty" placeholder="الكمية الحالية" min="0" required>
+        <input type="number" id="pMin" placeholder="حد التنبيه الأدنى" min="1" required>
+        <button type="submit" class="btn-add">إضافة المنتج</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="🔍 ابحث باسم المنتج أو الرمز..." oninput="render()">
+        <select id="statusFilter" onchange="render()">
+          <option value="all">جميع الحالات</option>
+          <option value="ok">متوفر</option>
+          <option value="low">مخزون منخفض</option>
+          <option value="out">نفدت الكمية</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الرمز (SKU)</th>
+              <th>اسم المنتج</th>
+              <th>التصنيف</th>
+              <th>الكمية</th>
+              <th>حد التنبيه</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultData = [
+      { sku: "PRD-101", name: "شاشة Dell 27 بوصة 4K", category: "إلكترونيات", qty: 18, min: 5 },
+      { sku: "PRD-102", name: "لوحة مفاتيح ميكانيكية", category: "ملحقات حاسب", qty: 4, min: 6 },
+      { sku: "PRD-103", name: "راوتر Wi-Fi 6 عالي السرعة", category: "شبكات", qty: 0, min: 3 },
+      { sku: "PRD-104", name: "ماوس لاسلكي احترافي", category: "ملحقات حاسب", qty: 25, min: 8 }
+    ];
+
+    let products = JSON.parse(localStorage.getItem("batool_inventory")) || defaultData;
+
+    function save() {
+      localStorage.setItem("batool_inventory", JSON.stringify(products));
+    }
+
+    function getStatus(p) {
+      if (p.qty === 0) return { key: "out", label: "نفدت الكمية", cls: "badge-out" };
+      if (p.qty <= p.min) return { key: "low", label: "مخزون منخفض", cls: "badge-low" };
+      return { key: "ok", label: "متوفر", cls: "badge-ok" };
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      products.unshift({
+        sku: document.getElementById("pSku").value.trim(),
+        name: document.getElementById("pName").value.trim(),
+        category: document.getElementById("pCat").value,
+        qty: parseInt(document.getElementById("pQty").value),
+        min: parseInt(document.getElementById("pMin").value)
+      });
+      e.target.reset();
+      save();
+      render();
+    }
+
+    function updateQty(index, delta) {
+      products[index].qty = Math.max(0, products[index].qty + delta);
+      save();
+      render();
+    }
+
+    function removeProduct(index) {
+      products.splice(index, 1);
+      save();
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+      const tbody = document.getElementById("inventoryBody");
+      tbody.innerHTML = "";
+
+      let ok = 0, low = 0, out = 0;
+
+      products.forEach((p, idx) => {
+        const st = getStatus(p);
+        if (st.key === "ok") ok++;
+        else if (st.key === "low") low++;
+        else out++;
+
+        const matchText = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+        const matchStatus = filter === "all" || st.key === filter;
+
+        if (matchText && matchStatus) {
+          tbody.innerHTML += `
+            <tr>
+              <td class="sku">${p.sku}</td>
+              <td><strong>${p.name}</strong></td>
+              <td>${p.category}</td>
+              <td>
+                <div class="qty-controls">
+                  <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
+                  <strong>${p.qty}</strong>
+                  <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+                </div>
+              </td>
+              <td>${p.min}</td>
+              <td><span class="badge ${st.cls}">${st.label}</span></td>
+              <td><button class="del-btn" onclick="removeProduct(${idx})">حذف</button></td>
+            </tr>
+          `;
+        }
+      });
+
+      document.getElementById("totalCount").textContent = products.length;
+      document.getElementById("okCount").textContent = ok;
+      document.getElementById("lowCount").textContent = low;
+      document.getElementById("outCount").textContent = out;
+    }
+
+    function exportCSV() {
+      let csv = "\uFEFFSKU,Product Name,Category,Quantity,Min Threshold,Status\n";
+      products.forEach(p => {
+        csv += `${p.sku},"${p.name}",${p.category},${p.qty},${p.min},${getStatus(p).label}\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "inventory_report.csv";
+      link.click();
+    }
+
+    render();
+  </script>
+</body>
+</html>
